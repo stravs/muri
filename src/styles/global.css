@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Sofia Sans Semi Condensed Variable", system-ui, sans-serif;
+  --color-wall: #bab5ac;
+  --color-ink: #14191d;
+  --color-muted: #3c454c;
+  --color-lamp: #2f8f2a;
+}
