@@ -1,0 +1,21 @@
+---
+interface Props { fuse: number }
+const { fuse } = Astro.props;
+const still = "bg-size-[100%_300%] bg-top group-data-[powered]:bg-center in-[.night]:bg-bottom";
+const travel = "bg-size-[100%_1000%] [background-position:0%_var(--pose,0%)] in-[.night]:[background-position-y:100%]";
+const devices = [
+  { image: "socket", sprite: still },
+  { image: "batten", sprite: still },
+  { image: "extractor", sprite: "bg-size-[1300%_200%] [background-position:0%_0%] in-[.night]:[background-position-y:100%]" },
+  { image: "voltmeter", sprite: travel, seconds: 0.32 },
+  { image: "camera", sprite: travel, seconds: 0.55 },
+  { image: "router", sprite: still },
+];
+const { image, sprite, seconds } = devices[fuse - 1];
+---
+
+<span aria-hidden="true" class:list={["pointer-events-none grid h-20 place-items-center lg:h-[clamp(3.75rem,min(6vw,10dvh),5.5rem)]", image === "batten" ? "w-24 lg:w-[clamp(4.75rem,8vw,7.5rem)]" : "aspect-square"]}>
+  <span data-impeller={image === "extractor" || undefined} data-travel={seconds}
+    style={`background-image:url('/fittings/${image}.webp')`}
+    class:list={["block max-w-full bg-no-repeat", image === "batten" ? "aspect-2/1 w-full" : "aspect-square h-full", sprite]}></span>
+</span>

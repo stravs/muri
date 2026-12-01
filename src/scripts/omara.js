@@ -110,7 +110,7 @@ const classTwoTexture = () => canvasTexture(128, 128, (ctx) => {
 
 /* ---------- scene ---------- */
 
-export async function start(canvas, slot, inputs, doorButton, nightButton) {
+export async function start(canvas, slot, inputs, doorButton, nightButton, power) {
   await document.fonts.load(`700 40px ${FONT}`, 'Mščž').catch(() => {});
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -304,12 +304,16 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
   camera.lookAt(0, 0, 0.5);
   camera.near = DIST - 8;
   camera.far = DIST + 5;
+  let layout;
   function resize() {
     const wide = matchMedia('(min-width: 64rem)').matches;
     const c = canvas.getBoundingClientRect(), a = slot.getBoundingClientRect();
+    const next = [c.width, c.height, a.width, a.height, a.left - c.left, a.top - c.top, devicePixelRatio, wide];
+    if (layout?.every((value, i) => value === next[i])) return false;
+    layout = next;
     const px = Math.min(a.width / (W + (wide ? 0.9 : 0.3)), a.height / (H + 0.6)); // pixels per unit
     circuits.forEach((x) => x.setLabel(wide));
-    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, wide ? 2 : 1.5, renderer.capabilities.maxTextureSize / Math.max(c.width, c.height)));
     renderer.setSize(c.width, c.height, false);
     camera.aspect = c.width / c.height;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(c.height / px / 2 / (DIST - D)));
@@ -318,12 +322,14 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
     camera.setViewOffset(c.width, c.height, -dx, -dy, c.width, c.height);
     camera.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate = true;
+    return true;
   }
 
   /* ---------- state + loop: draws only while something moves ---------- */
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let open = false, doorAngle = 0, lampLevel = 0, night = true, day = 0, q1Angle = 0.36, frame = 0, last = 0;
-  let intro = !calm;
+  if (calm && !power.manual) power.set(true);
+  let open = false, doorAngle = 0, lampLevel = 0, day = Number(power.on), q1Angle = power.on ? -0.36 : 0.36, frame = 0, last = 0;
+  let intro = !calm && !power.manual;
 
   const SUN = new THREE.Color('#ffeed8'), MOON = new THREE.Color('#8ea6d6');
   const WALL_DAY = new THREE.Color('#bab5ac'), WALL_NIGHT = new THREE.Color('#2b2f37');
@@ -344,8 +350,9 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
     };
     if (intro && DOOR_OPEN - doorAngle < 0.05) {
       intro = false;
-      setNight(false);
+      power.set(true);
     }
+    const night = !power.on;
     doorAngle = ease(doorAngle, open ? DOOR_OPEN : 0, 3.2);
     const shadows = door.rotation.y !== doorAngle || q1Angle !== (night ? 0.36 : -0.36) || circuits.some((c) => c.angle !== (c.input.checked ? -0.36 : 0.36));
     door.rotation.y = doorAngle;
@@ -362,7 +369,7 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
     sun.color.lerpColors(MOON, SUN, day);
     scene.environmentIntensity = 0.06 + 0.18 * day;
     scene.background.lerpColors(WALL_NIGHT, WALL_DAY, day);
-    lampLevel = ease(lampLevel, inputs[LIGHTING].checked && !night ? 1 : 0, 14);
+    lampLevel = ease(lampLevel, inputs[LIGHTING].checked && power.on ? 1 : 0, 14);
     lamps.forEach((l) => (l.intensity = lampLevel * 2.2));
     tubeMat.emissiveIntensity = lampLevel * 4;
     if (shadows) renderer.shadowMap.needsUpdate = true;
@@ -373,11 +380,6 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
   function setDoor(v) {
     open = v;
     doorButton.textContent = v ? doorButton.dataset.close : doorButton.dataset.open;
-  }
-  function setNight(v) {
-    night = v;
-    document.documentElement.classList.toggle('night', night);
-    nightButton.textContent = night ? nightButton.dataset.on : nightButton.dataset.off;
   }
   doorButton.addEventListener('click', () => {
     if (open) intro = false;
@@ -390,7 +392,6 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
   }));
   nightButton.addEventListener('click', () => {
     intro = false;
-    setNight(!night);
     invalidate();
   });
 
@@ -416,21 +417,19 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
   });
 
   const observer = new ResizeObserver(() => {
-    resize();
-    renderer.render(scene, camera); // same frame, so resizing never flashes
+    if (resize()) renderer.render(scene, camera); // same frame, so resizing never flashes
   });
   resize();
   setDoor(calm);
-  setNight(!calm);
   last = performance.now();
-  tick(last); // paint the first frame before the page removes the preview
-  if (intro) setTimeout(() => {
+  tick(last); // paint the first frame before the page fades in the canvas
+  observer.observe(canvas);
+  observer.observe(slot);
+
+  return () => {
+    doorButton.hidden = false;
     if (!intro || open) return;
     setDoor(true);
     invalidate();
-  }, 350);
-  observer.observe(canvas);
-  observer.observe(slot);
-  doorButton.hidden = false;
-  nightButton.hidden = false;
+  };
 }
