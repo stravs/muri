@@ -318,12 +318,12 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
     camera.setViewOffset(c.width, c.height, -dx, -dy, c.width, c.height);
     camera.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera); // same frame, so resizing never flashes
   }
 
   /* ---------- state + loop: draws only while something moves ---------- */
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let open = false, doorAngle = 0, lampLevel = 0, night = false, day = 1, q1Angle = -0.36, frame = 0, last = 0;
+  let open = false, doorAngle = 0, lampLevel = 0, night = true, day = 0, q1Angle = 0.36, frame = 0, last = 0;
+  let intro = !calm;
 
   const SUN = new THREE.Color('#ffeed8'), MOON = new THREE.Color('#8ea6d6');
   const WALL_DAY = new THREE.Color('#bab5ac'), WALL_NIGHT = new THREE.Color('#2b2f37');
@@ -334,7 +334,7 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
     frame = requestAnimationFrame(tick);
   }
   function tick(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.max(0, (now - last) / 1000);
     last = now;
     let moving = false;
     const ease = (v, to, speed) => {
@@ -342,6 +342,10 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
       moving = true;
       return v + (to - v) * (1 - Math.exp(-speed * dt));
     };
+    if (intro && DOOR_OPEN - doorAngle < 0.05) {
+      intro = false;
+      setNight(false);
+    }
     doorAngle = ease(doorAngle, open ? DOOR_OPEN : 0, 3.2);
     const shadows = door.rotation.y !== doorAngle || q1Angle !== (night ? 0.36 : -0.36) || circuits.some((c) => c.angle !== (c.input.checked ? -0.36 : 0.36));
     door.rotation.y = doorAngle;
@@ -369,13 +373,24 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
   function setDoor(v) {
     open = v;
     doorButton.textContent = v ? doorButton.dataset.close : doorButton.dataset.open;
-    invalidate();
   }
-  doorButton.addEventListener('click', () => setDoor(!open));
-  inputs.forEach((i) => i.addEventListener('change', () => setDoor(true)));
-  nightButton.addEventListener('click', () => {
-    night = document.documentElement.classList.toggle('night');
+  function setNight(v) {
+    night = v;
+    document.documentElement.classList.toggle('night', night);
     nightButton.textContent = night ? nightButton.dataset.on : nightButton.dataset.off;
+  }
+  doorButton.addEventListener('click', () => {
+    if (open) intro = false;
+    setDoor(!open);
+    invalidate();
+  });
+  inputs.forEach((i) => i.addEventListener('change', () => {
+    setDoor(true);
+    invalidate();
+  }));
+  nightButton.addEventListener('click', () => {
+    intro = false;
+    setNight(!night);
     invalidate();
   });
 
@@ -393,17 +408,29 @@ export async function start(canvas, slot, inputs, doorButton, nightButton) {
   }
   canvas.addEventListener('click', (e) => {
     const h = hit(e);
-    if (h === door) setDoor(!open);
+    if (h === door) doorButton.click();
     else h?.click();
   });
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') canvas.style.cursor = hit(e) ? 'pointer' : '';
   });
 
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(() => {
+    resize();
+    renderer.render(scene, camera); // same frame, so resizing never flashes
+  });
+  resize();
+  setDoor(calm);
+  setNight(!calm);
+  last = performance.now();
+  tick(last); // paint the first frame before the page removes the preview
+  if (intro) setTimeout(() => {
+    if (!intro || open) return;
+    setDoor(true);
+    invalidate();
+  }, 350);
   observer.observe(canvas);
   observer.observe(slot);
-  invalidate();
   doorButton.hidden = false;
   nightButton.hidden = false;
 }

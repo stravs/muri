@@ -7,113 +7,101 @@ const { lang } = Astro.props as { lang: keyof typeof text };
 const t = text[lang];
 const address = `${b.street}, ${b.postcode} ${b.city}`;
 const contacts = [
-  { label: t.call, value: t.phoneDisplay, href: `tel:${b.phone}` },
   { label: t.mail, value: b.email, href: `mailto:${b.email}` },
   { label: t.visit, value: address, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` },
 ];
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} class="night">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content={t.description} />
-    <title>{b.legalName}</title>
+    <title>{t.pageTitle}</title>
   </head>
-  <body class="bg-wall font-sans text-ink antialiased transition-colors duration-200 in-[.night]:[--color-ink:#ece8de] in-[.night]:[--color-muted:#b9b6ae] in-[.night]:[--color-wall:#2b2f37]">
-    <main class="relative flex flex-col lg:min-h-dvh lg:flex-row">
-      <canvas id="omara" aria-hidden="true" class="absolute inset-0 size-full opacity-0 transition-opacity duration-700 lg:fixed lg:h-dvh"></canvas>
-      <div id="slot" class="pointer-events-none order-2 h-[92vw] max-h-[44rem] w-full lg:fixed lg:inset-y-0 lg:right-0 lg:h-dvh lg:max-h-none lg:w-[58%] lg:pr-8"></div>
+  <body class="bg-wall font-sans text-ink antialiased motion-safe:transition-colors motion-safe:duration-200 in-[.night]:[--color-ink:#ece8de] in-[.night]:[--color-muted:#b9b6ae] in-[.night]:[--color-wall:#2b2f37]">
+    <div class="relative isolate lg:grid lg:min-h-dvh lg:grid-cols-[55%_45%] lg:grid-rows-[1fr_auto]">
+      <canvas id="omara" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full opacity-0"></canvas>
 
-      <header class="pointer-events-none relative z-10 order-1 px-5 pt-5 *:pointer-events-auto lg:hidden">
-        <div class="flex items-center justify-between">
-          <p class="text-lg font-semibold">{t.trade}</p>
-          <a href={t.other.href} lang={t.other.lang} hreflang={t.other.lang} class="-mr-2 p-2 underline underline-offset-4">{t.other.label}</a>
-        </div>
-        <h1 class="mt-1 text-5xl leading-none font-extrabold tracking-tight">{b.name}</h1>
-        <a href={`tel:${b.phone}`} class="mt-4 inline-block text-2xl font-semibold underline decoration-2 underline-offset-4">{t.phoneDisplay}</a>
-      </header>
-
-      <div class="pointer-events-none contents *:pointer-events-auto *:relative *:z-10 *:px-5 lg:relative lg:z-10 lg:flex lg:min-h-dvh lg:flex-col lg:gap-7 lg:*:px-0 lg:w-[42%] lg:justify-between lg:px-12 lg:py-10">
-        <div class="hidden lg:block">
-          <p class="text-xl font-semibold">{t.trade}</p>
-          <h1 class="mt-1 text-6xl leading-[0.95] font-extrabold tracking-tight xl:text-7xl">{b.name}</h1>
-          <p class="mt-3 text-lg text-muted">{t.area}</p>
-        </div>
-
-        <ul class="order-4 grid gap-2 pt-8 lg:order-none lg:pt-0">
-          {contacts.map((c) => (
-            <li>
-              <a href={c.href} class="group flex flex-wrap items-baseline gap-x-4">
-                <span class="w-16 text-muted">{c.label}</span>
-                <span class="text-xl font-semibold underline-offset-4 wrap-anywhere group-hover:underline">{c.value}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <section class="order-3 pt-6 lg:order-none lg:pt-0">
-          <h2 class="text-xl font-bold">{t.services}</h2>
-          <form id="services" autocomplete="off" class="mt-2 flex flex-col">
-            <ul class="grid grid-cols-2 gap-x-6">
-              {t.list.map((s, i) => (
-                <li>
-                  <label class="group flex min-h-12 cursor-pointer items-center gap-3 rounded-sm py-1 leading-tight font-semibold select-none has-focus-visible:outline-2 has-focus-visible:outline-ink">
-                    <input type="checkbox" role="switch" value={i} data-label={s.label} class="sr-only" />
-                    <span aria-hidden="true" class="size-3.5 shrink-0 rounded-full bg-ink/25 ring-2 ring-ink/40 transition group-has-checked:bg-[#7dff5a] group-has-checked:ring-lamp group-has-checked:shadow-[0_0_12px_3px_#7dff5a]"></span>
-                    <span class="min-w-0 text-lg underline-offset-4 group-hover:underline"><span class="mr-1.5 font-normal text-muted">F{i + 1}</span>{s.name}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-            <div aria-live="polite" class="order-first mb-3 grid max-w-md text-lg leading-snug lg:order-none lg:mt-3 lg:mb-0">
-              <p data-detail="hint" data-hint3d={t.hint3d} class="col-start-1 row-start-1 text-muted">{t.hint}</p>
-              {t.list.map((s, i) => <p data-detail={i} class="invisible col-start-1 row-start-1"><strong class="block">F{i + 1} {s.name}</strong>{s.detail}</p>)}
-            </div>
-          </form>
-        </section>
-
-        <footer class="order-5 pt-8 pb-8 text-muted lg:order-none lg:p-0">
-          <div class="flex flex-wrap gap-x-6 gap-y-2 text-lg text-ink">
-            <a href="/moreno-hodzic.vcf" download class="underline underline-offset-4">{t.save}</a>
-            <button id="door" type="button" hidden data-plate={b.legalName} data-open={t.openDoor} data-close={t.closeDoor} class="cursor-pointer underline underline-offset-4">{t.openDoor}</button>
-            <button id="night" type="button" hidden data-off={t.lightOff} data-on={t.lightOn} class="cursor-pointer underline underline-offset-4">{t.lightOff}</button>
-            <a href={t.other.href} lang={t.other.lang} hreflang={t.other.lang} class="hidden underline underline-offset-4 lg:inline">{t.other.label}</a>
+      <main class="flex flex-col lg:col-start-1 lg:justify-center lg:gap-4 lg:px-8 lg:pt-3 xl:px-12">
+        <header class="pointer-events-none relative z-10 px-5 pt-5 lg:p-0">
+          <div class="flex flex-wrap items-center justify-between gap-x-4">
+            <p class="text-lg font-semibold lg:text-xl">{t.trade}</p>
+            <a href={t.other.href} lang={t.other.lang} hreflang={t.other.lang} class="pointer-events-auto -mr-2 p-2 underline underline-offset-4">{t.other.label}</a>
           </div>
-          <p class="mt-3">{b.legalName}, {t.tax.toLowerCase()}: {b.taxNumber}</p>
-        </footer>
-      </div>
-    </main>
+          <h1 class="mt-1 text-5xl leading-[0.95] font-extrabold tracking-tight xl:text-6xl">{b.name}</h1>
+          <div class="lg:mt-2 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-5 lg:gap-y-1">
+            <p class="mt-3 text-lg text-muted lg:mt-0">{t.area}</p>
+            <a href={`tel:${b.phone}`} class="pointer-events-auto mt-4 inline-block text-2xl font-semibold underline decoration-2 underline-offset-4 lg:mt-0 lg:text-xl">{t.phoneDisplay}</a>
+          </div>
+        </header>
+
+        <div id="slot" aria-hidden="true" class="pointer-events-none relative h-[92vw] max-h-[44rem] w-full lg:absolute lg:top-0 lg:right-0 lg:bottom-14 lg:h-auto lg:max-h-none lg:w-[45%]">
+          <img
+            id="cabinet-preview"
+            src="/cabinet-preview.webp"
+            alt=""
+            width="900"
+            height="780"
+            fetchpriority="high"
+            class="absolute top-1/2 left-1/2 h-[88.7%] w-[96%] -translate-1/2 object-contain drop-shadow-[0_8px_14px_#0005] lg:w-[85.3%]"
+          />
+        </div>
+
+        <div class="pointer-events-none relative z-10 flex min-h-12 flex-wrap items-center gap-x-6 px-5 text-lg *:pointer-events-auto lg:absolute lg:right-0 lg:bottom-2 lg:w-[45%] lg:justify-center">
+          <button id="door" type="button" hidden data-plate={b.legalName} data-open={t.openDoor} data-close={t.closeDoor} class="min-h-12 cursor-pointer underline underline-offset-4">{t.openDoor}</button>
+          <button id="night" type="button" hidden data-off={t.lightOff} data-on={t.lightOn} class="min-h-12 cursor-pointer underline underline-offset-4">{t.lightOff}</button>
+        </div>
+        <section id="services" aria-labelledby="services-title" class="relative z-10 border-y border-ink/15 px-5 py-10 sm:py-14 lg:border-0 lg:p-0">
+          <h2 id="services-title" class="text-4xl leading-none font-extrabold tracking-tight lg:text-3xl">{t.services}</h2>
+          <p class="mt-3 max-w-2xl text-lg leading-relaxed text-muted lg:hidden">{t.serviceIntro}</p>
+
+          <ul class="group/services mt-7 grid gap-4 sm:grid-cols-2 lg:mt-3 lg:gap-2.5 2xl:grid-cols-3" role="list">
+            {t.list.map((s, i) => (
+              <li class="rounded-xl border border-ink/15 bg-wall p-5 motion-safe:transition-colors has-checked:border-lamp sm:p-6 lg:grid lg:grid-cols-[1fr_auto] lg:content-start lg:items-start lg:gap-x-1 lg:px-3 lg:py-2">
+                <h3 class="text-2xl leading-tight font-bold wrap-break-word lg:text-lg">{s.name}</h3>
+                <p class="mt-2 text-lg leading-relaxed text-muted lg:col-span-2 lg:mt-1 lg:text-base lg:leading-tight">{s.detail}</p>
+                <label class="group mt-3 hidden min-h-11 w-fit cursor-pointer items-center gap-2 rounded-sm font-semibold text-muted group-data-[ready]/services:flex has-focus-visible:outline-2 has-focus-visible:outline-ink lg:col-start-2 lg:row-start-1 lg:-my-2 lg:min-h-9 lg:gap-1.5 lg:px-1 lg:text-sm">
+                  <input type="checkbox" role="switch" autocomplete="off" aria-label={`${t.breaker} F${i + 1}: ${s.name}`} data-label={s.label} class="sr-only" />
+                  <span aria-hidden="true" class="size-3 shrink-0 rounded-full bg-ink/25 ring-1 ring-ink/40 group-has-checked:bg-[#7dff5a] group-has-checked:ring-lamp"></span>
+                  <span aria-hidden="true" class="whitespace-nowrap"><span class="lg:hidden">{t.breaker} </span>F{i + 1}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+
+      <footer class="relative z-10 grid gap-4 px-5 py-8 text-muted lg:col-start-1 lg:gap-0 lg:px-8 lg:py-1 lg:text-sm xl:px-12">
+        <ul class="flex flex-wrap gap-x-5 gap-y-1 text-lg text-ink lg:text-base" role="list">
+          {contacts.map((c) => (
+            <li><a href={c.href} class="underline underline-offset-4 wrap-anywhere" aria-label={`${c.label}: ${c.value}`}>{c.value}</a></li>
+          ))}
+          <li><a href="/moreno-hodzic.vcf" download class="underline underline-offset-4">{t.save}</a></li>
+        </ul>
+        <p>{b.legalName}, {t.tax.toLowerCase()}: {b.taxNumber}</p>
+      </footer>
+    </div>
 
     <script>
-      const form = document.querySelector<HTMLFormElement>('#services')!;
-      const inputs = [...form.querySelectorAll<HTMLInputElement>('input')];
-      const details = form.querySelectorAll<HTMLElement>('[data-detail]');
-      let order: string[] = []; // switched-on services, latest last
-
-      form.addEventListener('change', ({ target }) => {
-        const { value, checked } = target as HTMLInputElement;
-        order = order.filter((v) => v !== value);
-        if (checked) order.push(value);
-        const shown = order.at(-1) ?? 'hint';
-        details.forEach((d) => d.classList.toggle('invisible', d.dataset.detail !== shown));
-      });
+      const services = document.querySelector<HTMLUListElement>('#services ul')!;
+      const inputs = [...services.querySelectorAll<HTMLInputElement>('input')];
 
       // 3D is extra: the page works without WebGL.
       const canvas = document.querySelector<HTMLCanvasElement>('#omara')!;
+      const slot = document.querySelector<HTMLElement>('#slot')!;
       import('../scripts/omara.js')
-        .then(({ start }) => start(canvas, document.querySelector('#slot'), inputs, document.querySelector('#door'), document.querySelector('#night')))
+        .then(({ start }) => start(canvas, slot, inputs, document.querySelector('#door'), document.querySelector('#night')))
         .then(() => {
-          canvas.classList.remove('opacity-0');
-          const hint = form.querySelector<HTMLElement>('[data-hint3d]')!;
-          hint.textContent = hint.dataset.hint3d!;
+          canvas.classList.remove('opacity-0', 'pointer-events-none');
+          document.querySelector('#cabinet-preview')!.remove();
+          services.dataset.ready = '';
         })
         .catch((e) => {
           console.warn('3D off:', e);
           canvas.hidden = true;
-          document.querySelector<HTMLElement>('#slot')!.hidden = true;
         });
     </script>
   </body>
