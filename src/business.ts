@@ -2,12 +2,15 @@ export const business = {
   name: 'Moreno Hodžić',
   legalName: 'Elektroinštalacije Moreno Hodžić s.p.',
   phone: '+38641811921',
-  email: 'morenohodzic@hotmail.com',
+  email: 'morenohodzic@gmail.com',
   street: 'Kajuhova cesta 19',
   postcode: '4260',
   city: 'Bled',
   taxNumber: '36009415',
 };
+
+export const pagePaths = { sl: '/', en: '/en/' } as const;
+export const privacyPaths = { sl: '/zasebnost/', en: '/en/privacy/' } as const;
 
 export const text = {
   sl: {
@@ -21,7 +24,9 @@ export const text = {
     breaker: 'Varovalka',
     pageTitle: 'Električar na Bledu | Moreno Hodžić',
     tax: 'Davčna št.',
+    privacy: 'Politika zasebnosti',
     description: 'Električar na Bledu: elektroinštalacije, razsvetljava, elektro servis, meritve, alarmni sistemi in telekomunikacije.',
+    shareImageAlt: 'Moreno Hodžić, Bled – električna omarica',
     openDoor: 'Odpri omaro',
     closeDoor: 'Zapri omaro',
     lightOff: 'Ugasni luč',
@@ -34,7 +39,7 @@ export const text = {
       { name: 'Alarmni sistemi', label: 'Alarmni|sistemi', fitting: 'Kamera', detail: 'Protivlomni alarmi za stanovanjske stavbe, senzorji loma stekla in videonadzor.' },
       { name: 'Telekomunikacije', label: 'Tele-|komunikacije', fitting: 'Wi-Fi', detail: 'Napeljava za kabelsko televizijo, optiko in računalniška omrežja (UTP).' },
     ],
-    other: { href: '/en/', lang: 'en', label: 'English' },
+    other: { href: pagePaths.en, lang: 'en', label: 'English' } as const,
   },
   en: {
     trade: 'Electrician',
@@ -47,7 +52,9 @@ export const text = {
     breaker: 'Breaker',
     pageTitle: 'Electrician in Bled | Moreno Hodžić',
     tax: 'Tax no.',
+    privacy: 'Privacy policy',
     description: 'Electrician in Bled, Slovenia: electrical installations, lighting, repairs, testing, alarm systems and telecom cabling.',
+    shareImageAlt: 'Moreno Hodžić, Bled – electrical cabinet',
     openDoor: 'Open the cabinet',
     closeDoor: 'Close the cabinet',
     lightOff: 'Light off',
@@ -60,6 +67,6 @@ export const text = {
       { name: 'Alarm systems', label: 'Alarm|systems', fitting: 'Camera', detail: 'Burglar alarms for residential buildings, glass-break sensors and video surveillance.' },
       { name: 'Telecom cabling', label: 'Telecom|cabling', fitting: 'Wi-Fi', detail: 'Cable TV, fibre, UTP and computer networks.' },
     ],
-    other: { href: '/', lang: 'sl', label: 'Slovensko' },
+    other: { href: pagePaths.sl, lang: 'sl', label: 'Slovensko' } as const,
   },
 };

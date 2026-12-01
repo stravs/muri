@@ -122,7 +122,11 @@ export async function start(canvas, slot, inputs, doorButton, nightButton, power
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#bab5ac');
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  scene.environment = pmrem.fromScene(room, 0.03).texture;
+  room.dispose();
+  pmrem.dispose();
   scene.environmentIntensity = 0.24;
   const camera = new THREE.PerspectiveCamera();
 
@@ -422,7 +426,7 @@ export async function start(canvas, slot, inputs, doorButton, nightButton, power
   resize();
   setDoor(calm);
   last = performance.now();
-  tick(last); // paint the first frame before the page fades in the canvas
+  tick(last); // paint the first frame before revealing the canvas
   observer.observe(canvas);
   observer.observe(slot);
 

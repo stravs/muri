@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+import { business, pagePaths, privacyPaths, text } from '../business';
+
+interface Props {
+  lang: keyof typeof text;
+  description: string;
+}
+
+const { lang, description } = Astro.props;
+const { other, privacy } = text[lang];
+const url = (path: string) => new URL(path, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{privacy} | {business.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={url(privacyPaths[lang])} />
+    <link rel="alternate" hreflang="sl" href={url(privacyPaths.sl)} />
+    <link rel="alternate" hreflang="en" href={url(privacyPaths.en)} />
+    <link rel="alternate" hreflang="x-default" href={url(privacyPaths.sl)} />
+  </head>
+  <body class="min-h-dvh bg-wall font-sans text-ink antialiased">
+    <main class="mx-auto max-w-3xl px-5 pt-6 pb-12 sm:px-8 sm:pt-10">
+      <nav class="mb-8 flex flex-wrap items-center justify-between gap-4 underline underline-offset-4">
+        <a href={pagePaths[lang]}>{lang === 'sl' ? 'Nazaj na domačo stran' : 'Back to homepage'}</a>
+        <a href={privacyPaths[other.lang]} lang={other.lang} hreflang={other.lang}>{other.label}</a>
+      </nav>
+      <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{privacy}</h1>
+      <div class="mt-6 space-y-3 text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:leading-snug [&_h2]:font-bold">
+        <slot />
+      </div>
+    </main>
+  </body>
+</html>

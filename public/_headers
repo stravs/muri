@@ -3,6 +3,15 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
 
+/fittings/*
+  Cache-Control: public, max-age=86400
+
+/cabinet-preview.webp
+  Cache-Control: public, max-age=86400
+
+/share.jpg
+  Cache-Control: public, max-age=86400
+
 # Fingerprinted by the build, safe to cache forever.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

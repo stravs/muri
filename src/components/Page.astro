@@ -2,10 +2,33 @@
 import '@fontsource-variable/sofia-sans-semi-condensed';
 import '../styles/global.css';
 import Fitting from './Fitting.astro';
-import { business as b, text } from '../business';
+import { business as b, pagePaths, privacyPaths, text } from '../business';
 
 const { lang } = Astro.props as { lang: keyof typeof text };
 const t = text[lang];
+const slUrl = new URL(pagePaths.sl, Astro.site);
+const enUrl = new URL(pagePaths.en, Astro.site);
+const canonical = lang === 'sl' ? slUrl : enUrl;
+const shareImage = new URL('/share.jpg', Astro.site);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  '@id': `${slUrl}#electrician`,
+  name: b.legalName,
+  url: slUrl.href,
+  image: shareImage.href,
+  telephone: b.phone,
+  email: b.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: b.street,
+    postalCode: b.postcode,
+    addressLocality: b.city,
+    addressCountry: 'SI',
+  },
+  areaServed: [b.city, 'Gorenjska'],
+};
+const locales = { sl: 'sl_SI', en: 'en_GB' };
 const address = `${b.street}, ${b.postcode} ${b.city}`;
 const contacts = [
   { label: t.mail, value: b.email, href: `mailto:${b.email}` },
@@ -21,16 +44,36 @@ const contacts = [
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content={t.description} />
     <title>{t.pageTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="sl" href={slUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={slUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={b.legalName} />
+    <meta property="og:locale" content={locales[lang]} />
+    <meta property="og:locale:alternate" content={locales[t.other.lang]} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={t.pageTitle} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body class="bg-wall font-sans text-ink antialiased motion-safe:transition-colors motion-safe:duration-200 in-[.night]:[--color-ink:#ece8de] in-[.night]:[--color-muted:#b9b6ae] in-[.night]:[--color-wall:#2b2f37]">
     <div class="relative isolate lg:grid lg:min-h-dvh lg:[--cabinet:clamp(32%,100%_-_48rem,45%)] lg:grid-cols-[1fr_var(--cabinet)] lg:grid-rows-[1fr_auto]">
-      <canvas id="omara" aria-hidden="true" class="pointer-events-none absolute inset-0 z-1 size-full opacity-0"></canvas>
+      <canvas id="omara" aria-hidden="true" hidden class="pointer-events-none absolute inset-0 z-1 size-full opacity-0"></canvas>
       <a href={t.other.href} lang={t.other.lang} hreflang={t.other.lang} class="absolute top-5 right-3 z-20 p-2 underline underline-offset-4 lg:top-3 lg:right-6">{t.other.label}</a>
 
       <main class="flex flex-col lg:col-start-1 lg:gap-3 lg:px-8 lg:pt-3 lg:[@media(min-height:700px)]:gap-4 lg:[@media(min-height:750px)]:pt-8 xl:px-12">
         <header class="pointer-events-none relative z-10 px-5 pt-5 lg:p-0">
-          <p class="flex min-h-10 items-center text-lg font-semibold lg:min-h-8 lg:text-xl lg:[@media(min-height:700px)]:min-h-10 xl:text-2xl">{t.trade}</p>
-          <h1 class="mt-1 text-5xl leading-[0.95] font-extrabold tracking-tight xl:text-6xl">{b.name}</h1>
+          <h1>
+            <span class="flex min-h-10 items-center text-lg font-semibold lg:min-h-8 lg:text-xl lg:[@media(min-height:700px)]:min-h-10 xl:text-2xl">{t.trade}</span>
+            <span class="mt-1 block text-[clamp(2rem,12vw,3rem)] leading-[0.95] font-extrabold tracking-tight xl:text-6xl">{b.name}</span>
+          </h1>
           <p class="mt-3 text-lg text-muted lg:mt-2 lg:text-xl">{t.area}</p>
           <a href={`tel:${b.phone}`} class="pointer-events-auto mt-4 inline-block text-2xl font-semibold underline decoration-2 underline-offset-4 lg:mt-1">{t.phoneDisplay}</a>
         </header>
@@ -77,6 +120,7 @@ const contacts = [
           ))}
         </ul>
         <p>{b.legalName}<span class="hidden lg:inline">, </span><span class="block lg:inline">{t.tax.toLowerCase()}: {b.taxNumber}</span></p>
+        <a href={privacyPaths[lang]} class="justify-self-start underline underline-offset-4">{t.privacy}</a>
       </footer>
     </div>
 
@@ -103,17 +147,22 @@ const contacts = [
       });
       nightButton.hidden = false;
 
-      // The fittings and main switch also work without WebGL.
+      // Load on page entry; keep the preview until the first 3D frame is ready.
       const canvas = document.querySelector<HTMLCanvasElement>('#omara')!;
       const slot = document.querySelector<HTMLElement>('#slot')!;
+      const doorButton = document.querySelector<HTMLButtonElement>('#door')!;
+      const preview = document.querySelector<HTMLImageElement>('#cabinet-preview')!;
       import('../scripts/omara.js')
-        .then(({ start }) => start(canvas, slot, inputs, document.querySelector('#door'), nightButton, power))
+        .then(({ start }) => {
+          canvas.hidden = false;
+          return start(canvas, slot, inputs, doorButton, nightButton, power);
+        })
         .then(async (beginIntro) => {
           canvas.classList.remove('opacity-0');
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
             await canvas.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-in-out' }).finished;
           }
-          document.querySelector('#cabinet-preview')!.remove();
+          preview.remove();
           canvas.classList.remove('pointer-events-none');
           beginIntro();
         })

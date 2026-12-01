@@ -62,6 +62,14 @@ export function connectFittings(root: HTMLElement, inputs: HTMLInputElement[]) {
     inView = entry.isIntersecting;
     updateMotion();
   }).observe(root);
+  const sprites = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.setAttribute('data-near', '');
+      sprites.unobserve(target);
+    }
+  }, { rootMargin: '240px' });
+  root.querySelectorAll('[data-sprite]').forEach(sprite => sprites.observe(sprite));
   reduced.addEventListener('change', updateMotion);
   document.addEventListener('visibilitychange', updateMotion);
   sync();

@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://elektro-mh.si',
+  trailingSlash: 'always',
   vite: {
     plugins: [tailwindcss()]
   }

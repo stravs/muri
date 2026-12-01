@@ -1,0 +1,25 @@
+---
+import Privacy from '../components/Privacy.astro';
+import { business as b } from '../business';
+---
+
+<Privacy lang="sl" description="Kako elektro-mh.si obdeluje podatke pri gostovanju, merjenju obiskanosti in odgovarjanju na povpraševanja.">
+  <h2>Upravljavec</h2>
+  <p>{b.legalName}, {b.street}, {b.postcode} {b.city}, Slovenija. Za vprašanja o zasebnosti nam pišite na <a href={`mailto:${b.email}`}>{b.email}</a>.</p>
+
+  <h2>Gostovanje in varnost</h2>
+  <p>Spletno mesto gostuje pri Cloudflare. Za prikaz in zaščito strani pred zlorabami Cloudflare obdeluje tehnične podatke o zahtevah, kot so naslov IP, zahtevana stran, čas zahteve in podatki o brskalniku. Pravna podlaga je naš zakoniti interes za varno in zanesljivo delovanje spletnega mesta.</p>
+
+  <h2>Analitika obiska</h2>
+  <p>Za razumevanje obiskanosti in izboljšanje delovanja strani uporabljamo zbirno statistiko Cloudflare. Kjer je omogočen Cloudflare Web Analytics, lahko skripta izmeri oglede strani in hitrost nalaganja. Za to ne uporablja piškotkov ali druge shrambe v brskalniku. Spletno mesto ne uporablja oglaševalskih piškotkov. Več: <a href="https://developers.cloudflare.com/web-analytics/about/">Cloudflare Web Analytics</a> in <a href="https://www.cloudflare.com/privacypolicy/">politika zasebnosti Cloudflare</a>.</p>
+
+  <h2>Povpraševanja in zunanje povezave</h2>
+  <p>Na strani ni kontaktnega obrazca. Če nas pokličete ali nam pišete, uporabimo vaše kontaktne podatke in vsebino sporočila za odgovor, pripravo ponudbe ali izvedbo dogovorjene storitve. Pravna podlaga je izvedba ukrepov na vašo zahtevo pred sklenitvijo pogodbe, izvajanje pogodbe ali naš zakoniti interes za odgovor na splošne poizvedbe. Podatke hranimo toliko časa, kolikor jih potrebujemo za obravnavo zadeve, oziroma dlje, če to zahteva zakon.</p>
+  <p>Za e-pošto uporabljamo Gmail. Povezava do zemljevida odpre Google Maps, ki ni vdelan v spletno mesto. Več o obdelavi podatkov pri teh storitvah: <a href="https://policies.google.com/privacy?hl=sl">Googlova politika zasebnosti</a>.</p>
+
+  <h2>Ponudniki in prenosi podatkov</h2>
+  <p>Cloudflare in Google lahko podatke obdelujeta tudi zunaj Evropskega gospodarskega prostora. Njuni politiki zasebnosti pojasnjujeta, katere zaščitne ukrepe uporabljata pri takih prenosih.</p>
+
+  <h2>Vaše pravice</h2>
+  <p>Ob izpolnjenih zakonskih pogojih lahko zahtevate dostop, popravek, izbris, omejitev obdelave ali prenosljivost podatkov. Obdelavi na podlagi zakonitega interesa lahko ugovarjate. Pišete nam lahko na <a href={`mailto:${b.email}`}>{b.email}</a> ali vložite pritožbo pri <a href="https://www.ip-rs.si/">Informacijskem pooblaščencu Republike Slovenije</a>.</p>
+</Privacy>
